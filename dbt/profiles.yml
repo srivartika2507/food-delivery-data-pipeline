@@ -1,0 +1,8 @@
+food_delivery:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: ../data/food_delivery.duckdb
+      schema: analytics
+      threads: 4
