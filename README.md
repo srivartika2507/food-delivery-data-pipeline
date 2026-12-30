@@ -27,7 +27,7 @@ flowchart LR
 
 ## Run it
 
-You need Python 3.11 or newer.
+You need Python 3.12 or newer.
 
 ```bash
 python -m venv .venv
