@@ -1,0 +1,35 @@
+models:
+  - name: fct_orders
+    description: One row per order with restaurant details, net value and delivery delay.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: net_value_inr
+        data_tests: [not_null]
+
+  - name: mart_late_deliveries
+    description: Late delivery rate by month, city and hour of day.
+    columns:
+      - name: delivered_orders
+        data_tests: [not_null]
+
+  - name: mart_customer_retention
+    description: >
+      Share of each monthly cohort that ordered again in later months. A
+      customer's cohort is the month of their first delivered order.
+    columns:
+      - name: retention_rate
+        data_tests: [not_null]
+
+  - name: mart_restaurant_churn_risk
+    description: >
+      Rule-based risk score from 0 to 3. One point each for orders falling by
+      40% or more, a late rate of 30% or more, and an average rating below 4.0.
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+      - name: risk_level
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [high, medium, low]
