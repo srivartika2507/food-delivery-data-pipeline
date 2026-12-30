@@ -1,0 +1,50 @@
+sources:
+  - name: raw
+    schema: raw
+    tables:
+      - name: orders
+      - name: customers
+      - name: restaurants
+
+models:
+  - name: stg_orders
+    description: One row per order, with duplicates removed and types set.
+    columns:
+      - name: order_id
+        data_tests: [unique, not_null]
+      - name: customer_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: restaurant_id
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_restaurants')
+                field: restaurant_id
+      - name: status
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [delivered, cancelled]
+
+  - name: stg_customers
+    description: One row per customer.
+    columns:
+      - name: customer_id
+        data_tests: [unique, not_null]
+
+  - name: stg_restaurants
+    description: One row per restaurant, with city names standardised.
+    columns:
+      - name: restaurant_id
+        data_tests: [unique, not_null]
+      - name: city
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: [Bengaluru, Mumbai, Delhi, Hyderabad, Pune, Lucknow]
