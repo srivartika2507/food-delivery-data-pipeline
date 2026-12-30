@@ -2,6 +2,8 @@
 
 A batch data pipeline for a food delivery business in six Indian cities. It generates order data, loads it into DuckDB, models and tests it with dbt, and shows the results in a Streamlit dashboard. Everything runs on a laptop with no cloud account.
 
+**[Open the live dashboard](https://food-delivery-pipeline.streamlit.app/)**
+
 The dashboard answers three questions:
 
 1. Where and when are deliveries late?
