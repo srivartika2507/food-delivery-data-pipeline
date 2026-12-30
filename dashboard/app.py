@@ -1,12 +1,15 @@
 """Streamlit dashboard on top of the dbt marts."""
 
+import subprocess
+import sys
 from pathlib import Path
 
 import duckdb
 import plotly.express as px
 import streamlit as st
 
-DB_PATH = Path(__file__).resolve().parents[1] / "data" / "food_delivery.duckdb"
+ROOT = Path(__file__).resolve().parents[1]
+DB_PATH = ROOT / "data" / "food_delivery.duckdb"
 TEAL = "#0F766E"
 
 st.set_page_config(page_title="Food delivery analytics", layout="wide")
@@ -18,9 +21,20 @@ def query(sql, params=()):
         return con.execute(sql, list(params)).df()
 
 
-if not DB_PATH.exists():
-    st.error("No database found. Run `python scripts/run_pipeline.py` first.")
-    st.stop()
+@st.cache_resource(show_spinner="Building the data. The first start takes about a minute.")
+def build_database():
+    """Run the pipeline if there is no database yet, as on a fresh deployment."""
+    if DB_PATH.exists():
+        return
+    script = ROOT / "scripts" / "run_pipeline.py"
+    result = subprocess.run([sys.executable, str(script)], capture_output=True, text=True)
+    if result.returncode != 0:
+        # Remove a half-built database so the next start tries again.
+        DB_PATH.unlink(missing_ok=True)
+        raise RuntimeError(result.stdout[-2000:] + result.stderr[-2000:])
+
+
+build_database()
 
 st.title("Food delivery analytics")
 st.caption("Synthetic data for six Indian cities, December 2025 to November 2026.")
